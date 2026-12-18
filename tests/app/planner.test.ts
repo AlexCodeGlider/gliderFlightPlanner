@@ -71,4 +71,10 @@ describe('manual wind', () => {
     const w = wind([{ altFt: 9000, dirTrue: 10, speedKt: 30 }, { altFt: 0, dirTrue: 20, speedKt: 5 }]);
     expect('levels' in w && w.levels.map((l) => l.altFt)).toEqual([0, 9000]);
   });
+
+  it('says what it is waiting for while the only site has no elevation yet', () => {
+    const plan = makePlan(ready({ sites: [site({ elevationFt: null, elevationFrom: 'loading' })] }), calm);
+    expect(plan.rings).toBeNull();
+    expect(plan.blockers).toEqual(['Looking up elevation…']);
+  });
 });

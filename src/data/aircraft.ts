@@ -6,6 +6,8 @@ export interface AircraftSource {
   document: string;
   page: string;
   conditions: string;
+  /** Glide distance read from the handbook. The preset's ratio may never exceed it. */
+  reading?: { distanceNm: number; heightFt: number };
   url?: string;
   note?: string;
 }

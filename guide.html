@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guide | Engine-Out Glide Planner</title>
+    <meta name="description" content="How to use the Engine-Out Glide Planner, what the rings mean, how they are calculated and what they leave out." />
+    <meta name="theme-color" content="#0b1628" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/page.css" />
+  </head>
+  <body>
+    <header class="site">
+      <a class="brand" href="/">Engine-Out Glide Planner</a>
+      <nav aria-label="Pages">
+        <a href="/">Planner</a>
+        <a href="/guide.html" aria-current="page">Guide</a>
+        <a href="/faq.html">FAQ</a>
+        <a href="/disclaimer.html">Disclaimer</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Guide</h1>
+      <p>The planner draws rings around places you could land. Each ring is an altitude. <strong>Inside a ring, at or above its altitude, the estimate says you can glide to at least one of your sites</strong> and arrive with height to spare. Outside every ring, it says you can’t.</p>
+      <p class="note">Use it on the ground to plan a route and altitude. Don’t use it in an emergency. It does not check terrain, obstacles, airspace or whether a place is fit to land on.</p>
+
+      <h2>Make a plan</h2>
+      <ol>
+        <li><strong>Choose your aircraft.</strong> Airplane presets show the handbook page and the conditions they come from. Check them against the handbook for your own airplane, or pick “Enter my own figures”.</li>
+        <li><strong>Tap the map where you could land.</strong> Add as many sites as you like, name them, and drag a marker to fine-tune it. Zoom in first: taps on a zoomed-out map zoom in and don’t add a site.</li>
+        <li><strong>Check each field elevation.</strong> It fills in from USGS ground data. At an airport, compare it with the published field elevation and change it if needed. A site without an elevation gets no rings.</li>
+        <li><strong>Set when you’ll be flying.</strong> The time is shown in local and Zulu. Forecast winds load for each site at that time.</li>
+        <li><strong>Look at the winds.</strong> The table shows the model, when it was run, the time it’s valid for, and the wind at each altitude. Compare it with your weather briefing.</li>
+        <li><strong>Set your margins and ring altitudes.</strong> Rings update as you change things.</li>
+      </ol>
+
+      <h2>Read the rings</h2>
+      <ul>
+        <li>Altitudes are feet above mean sea level (MSL).</li>
+        <li>Rings from sites close together join up. A dashed, shaded area inside a ring is out of reach of every site at that altitude.</li>
+        <li>The marker is usually off-center, because wind makes the glide longer from one side than the other.</li>
+        <li>A missing ring means the altitude is too low for that site, or the wind is too strong to reach it from every side. The site’s card says which.</li>
+      </ul>
+
+      <h2>Safety margins</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Setting</th><th>Airplane</th><th>Glider</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Reduce book glide ratio by</td><td>33%</td><td>50%</td><td>Sinking air, an imperfect speed, and an airframe that isn’t new. A Cessna 172S goes from 8.9:1 to about 6:1, close to 1 NM per 1,000 ft.</td></tr>
+          <tr><td>Arrive above the field at</td><td>1,500 ft</td><td>1,500 ft</td><td>A typical 1,000 ft pattern plus 500 ft to get into position. You can choose 1,000 to 3,000 ft.</td></tr>
+          <tr><td>Height lost before gliding</td><td>500 ft</td><td>0 ft</td><td>Reacting, slowing to best glide and turning towards the field.</td></tr>
+          <tr><td>Allow for wind being wrong by</td><td colspan="2">5 kt HRRR or your own winds, 10 kt GFS, 15 kt GFS more than 3 days out</td><td>Taken in the worst direction from every side.</td></tr>
+        </tbody>
+      </table></div>
+      <p>These defaults are planning choices by the author, not official figures. Your instructor, school or handbook may call for more.</p>
+
+      <h2>How it’s calculated</h2>
+      <p>For each site, the planner works along 72 directions and steps up in layers of 250 ft or less, starting at your arrival height. In each layer:</p>
+      <ol>
+        <li>Distance through the air is layer height × book glide ratio, after your margin.</li>
+        <li>True airspeed comes from best glide speed, altitude and temperature. It’s higher than indicated airspeed as you climb.</li>
+        <li>The airplane crabs into the crosswind to stay on a straight track to the field, which uses up some speed. Headwind and the wind-error allowance are then taken off to get groundspeed.</li>
+        <li>Distance over the ground is air distance × groundspeed ÷ true airspeed.</li>
+      </ol>
+      <p>The layers add up to the farthest point from which you could make it. If the wind is too strong to make progress, that layer adds nothing and the ring is dropped.</p>
+      <p>Example: 9:1, 68 kt true airspeed, 5,000 ft to lose and no margins.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Wind</th><th>Range</th></tr></thead>
+        <tbody>
+          <tr><td>Calm</td><td>7.4 NM</td></tr>
+          <tr><td>30 kt headwind</td><td>4.1 NM</td></tr>
+          <tr><td>30 kt tailwind</td><td>10.7 NM</td></tr>
+          <tr><td>30 kt crosswind</td><td>6.6 NM</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Where winds come from</h2>
+      <ul>
+        <li><strong>HRRR</strong> (NOAA), on a 3 km grid, for the lower 48 states up to 18 to 48 hours ahead.</li>
+        <li><strong>GFS</strong> (NOAA), on a grid of about 15 NM, for Alaska, Hawaii, Puerto Rico and times further ahead, up to 7 days.</li>
+      </ul>
+      <p>Directions are <strong>true</strong>, as in other winds aloft forecasts. Runway numbers, ATIS and tower winds are magnetic. If you type in a magnetic wind, convert it first.</p>
+      <p>If forecast winds can’t be loaded, or the time has passed, the rings are removed and the reason is shown. The planner never fills in calm winds for you. You can enter your own winds by altitude instead.</p>
+
+      <h2>What it leaves out</h2>
+      <ul>
+        <li><strong>Terrain and obstacles.</strong> A ring can pass straight through a mountain. Check the chart along every glide.</li>
+        <li><strong>Sinking air and turbulence</strong>, beyond your margin. Downwind of ridges, sink can be stronger than any margin here.</li>
+        <li><strong>Narrow bands of strong wind.</strong> Forecast levels can be 5,000 ft apart, and winds are blended between them.</li>
+        <li><strong>Wind changing along the glide.</strong> The wind over the site is used for the whole way.</li>
+        <li><strong>Altimeter error.</strong> Rings are true altitude. In air colder than standard, or with an old altimeter setting, you are lower than the altimeter says.</li>
+        <li><strong>Airspeed indicator error.</strong> Indicated and calibrated airspeed are treated as equal.</li>
+        <li><strong>Configuration.</strong> Gear, flaps, cowl flaps and propeller must match the handbook’s glide conditions. Gear down or a fine-pitch propeller can shorten the glide a lot.</li>
+        <li><strong>The landing itself.</strong> Surface, length, slope, wires, crops, people, ownership and airspace are yours to judge.</li>
+      </ul>
+
+      <h2>Charts and maps</h2>
+      <p>The VFR sectional layer comes from the FAA’s online map service. Its date is shown on the map and it may be out of date. It isn’t a substitute for current charts. Satellite and topographic layers come from USGS.</p>
+    </main>
+    <footer>
+      <p>Terrain is not checked. Pre-flight planning only, not for in-flight use.</p>
+      <p><a href="https://flywithalejandro.com/#contact">Contact</a> <a href="https://github.com/AlexCodeGlider/gliderFlightPlanner">Source code</a></p>
+    </footer>
+  </body>
+</html>

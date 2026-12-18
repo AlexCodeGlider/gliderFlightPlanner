@@ -39,12 +39,10 @@ export function makePlan(state: AppState, windFor: (site: SiteState) => SiteWind
   };
 
   const inputs: SiteInput[] = [];
-  const windProblems = new Set<string>();
   for (const site of state.sites) {
     const wind = windFor(site);
     if ('problem' in wind) {
       notes.set(site.id, [wind.problem]);
-      windProblems.add(wind.problem);
       continue;
     }
     if (site.elevationFt === null) {
@@ -55,7 +53,8 @@ export function makePlan(state: AppState, windFor: (site: SiteState) => SiteWind
     inputs.push({ id: site.id, lat: site.lat, lon: site.lon, elevationFt: site.elevationFt, wind: wind.levels, windErrorKt });
   }
   if (inputs.length === 0) {
-    if (windProblems.size === 1 && notes.size === state.sites.length) return { blockers: [...windProblems], notes, rings: null };
+    const reasons = new Set([...notes.values()].flat());
+    if (reasons.size === 1) return { blockers: [...reasons], notes, rings: null };
     return { blockers: ['No site is ready yet. See the notes on each site.'], notes, rings: null };
   }
 

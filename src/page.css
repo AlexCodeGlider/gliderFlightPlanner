@@ -1,0 +1,32 @@
+/* Help and legal pages. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+:root { --ink: #0b1628; --paper: #f6f4ee; --line: #d9d4c6; --muted: #55606f; --gold: #e9b054; --link: #7f4f12; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.05rem/1.6 'Inter Variable', system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; padding: .8rem max(1.1rem, calc(50vw - 23rem)); background: var(--ink); }
+.site a { color: #fff; }
+.brand { font: 600 1.15rem 'Space Grotesk Variable', system-ui, sans-serif; text-decoration: none; }
+.site nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; font-size: .92rem; }
+.site nav a { padding: .4rem 0; text-underline-offset: .25em; }
+.site nav a:not(:hover, [aria-current]) { text-decoration: none; }
+.site nav [aria-current] { color: var(--gold); }
+main, footer { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1.1rem; overflow-wrap: break-word; }
+h1, h2 { font-family: 'Space Grotesk Variable', system-ui, sans-serif; line-height: 1.25; text-wrap: balance; }
+h1 { margin: .8rem 0 1.2rem; font-size: 2rem; }
+h2 { margin: 2.2rem 0 .6rem; font-size: 1.3rem; }
+p, ul, ol { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; }
+li + li { margin-top: .45rem; }
+main a, footer a { color: var(--link); }
+.note { padding: .9rem 1.1rem; border-left: 4px solid #a3261c; background: #fffdf8; }
+.updated { color: var(--muted); font-size: .95rem; }
+.scroll { overflow-x: auto; margin: 0 0 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; line-height: 1.45; }
+th, td { padding: .6rem .9rem .6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+footer { border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
+footer a { display: inline-block; margin-right: 1.2rem; padding: .3rem 0; }
+:focus-visible { outline: 2px solid #c47c15; outline-offset: 2px; }
+@media (max-width: 40rem) { .scroll table { min-width: 30rem; } }

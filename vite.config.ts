@@ -24,4 +24,9 @@ function localWinds(): Plugin {
   };
 }
 
-export default defineConfig({ plugins: [localWinds()] });
+const pages = ['index', 'guide', 'faq', 'disclaimer', 'terms', 'privacy'];
+
+export default defineConfig({
+  plugins: [localWinds()],
+  build: { rollupOptions: { input: pages.map((page) => `${page}.html`) } },
+});

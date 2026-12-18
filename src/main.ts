@@ -224,6 +224,7 @@ function showStatus(): void {
   const lines: Node[] = [];
   if (message) lines.push(h('p', { class: 'message' }, message));
   if (plan.blockers.length) lines.push(h('p', {}, h('strong', {}, 'No rings yet')), h('ul', {}, ...plan.blockers.map((b) => h('li', {}, b))));
+  else if (troubled && [...plan.notes.values()].flat().every((n) => n.endsWith('…'))) lines.push(h('p', {}, [...plan.notes.values()][0]![0]!));
   else if (troubled) lines.push(h('p', {}, `${troubled === 1 ? '1 site needs' : `${troubled} sites need`} attention. See Sites.`));
   el.replaceChildren(...lines);
   el.hidden = lines.length === 0;

@@ -1,6 +1,6 @@
-# Contributing to Glider Flight Planner
+# Contributing to Engine-Out Glide Planner
 
-First off, thank you for considering contributing to Glider Flight Planner! It's people like you that make this project a great tool for glider pilots. This document provides guidelines for contributing to the project.
+First off, thank you for considering contributing to Engine-Out Glide Planner! It's people like you that make this project a better tool for pilots. This document provides guidelines for contributing to the project.
 
 ## Code of Conduct
 
@@ -21,9 +21,8 @@ By participating in this project, you are expected to uphold our [Code of Conduc
 
 1. Fork the repository and create your branch from `main`.
 2. If you've added code that should be tested, add tests.
-3. Ensure the test suite passes.
-4. Make sure your code lints.
-5. Issue that pull request!
+3. Run `npm test` and `npm run build`. Both must pass.
+4. Issue that pull request!
 
 ## Styleguides
 
@@ -34,9 +33,15 @@ By participating in this project, you are expected to uphold our [Code of Conduc
 - Limit the first line to 72 characters or less.
 - Reference issues and pull requests liberally after the first line.
 
-### Python Styleguide
+### Glide math and aircraft figures
 
-Adhere to the [PEP 8](https://www.python.org/dev/peps/pep-0008/) style guide.
+- A ring that is too large is the worst bug this project can have. When in doubt, round toward less glide.
+- Changes in `src/glide/` need a test with a hand-calculated result.
+- Airplane presets need a handbook page and its conditions. Don't estimate figures.
+
+### TypeScript Styleguide
+
+- Follow the surrounding code. `src/glide/` must not import anything from the map, page or network code.
 
 ### HTML/CSS Styleguide
 
