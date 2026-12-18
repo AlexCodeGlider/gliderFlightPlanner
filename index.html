@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Engine-Out Glide Planner</title>
+    <meta name="description" content="See how high you need to be to glide to the fields you choose, with forecast winds. A pre-flight planning aid for airplane and glider pilots." />
+    <meta name="theme-color" content="#0b1628" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="app">
+    <header class="top">
+      <h1>Engine-Out Glide Planner</h1>
+      <nav aria-label="Help">
+        <a href="/guide.html">Guide</a>
+      </nav>
+    </header>
+
+    <main>
+      <div id="map" role="region" aria-label="Map. Tap to add a landing site."></div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <p id="limits">Terrain not checked. Pre-flight planning only, not for in-flight use.</p>
+    </main>
+
+    <aside id="sheet" aria-label="Plan settings">
+      <div id="tabs" role="tablist" aria-label="Plan settings"></div>
+      <div id="panels"></div>
+    </aside>
+
+    <dialog id="welcome" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">Before you use this</h2>
+      <p>
+        This tool estimates how high you need to be to glide to a field, using a simple model and forecast winds. It is
+        for planning on the ground. Don’t use it in an emergency or as your only source.
+      </p>
+      <ul>
+        <li><strong>Terrain and obstacles are not checked.</strong> A ring can pass straight through a mountain.</li>
+        <li>It assumes you fly best glide speed, straight to the field, in air that isn’t sinking.</li>
+        <li>Forecast winds can be wrong, especially near mountains.</li>
+        <li>It doesn’t know whether a place is safe or legal to land on.</li>
+      </ul>
+      <form method="dialog">
+        <label class="check"><input type="checkbox" id="agree" /> <span>I understand, and I accept the <a href="/terms.html" target="_blank">terms</a> and <a href="/disclaimer.html" target="_blank">disclaimer</a>.</span></label>
+        <button class="button primary" id="start" disabled>Start planning</button>
+      </form>
+    </dialog>
+    <noscript>This planner needs JavaScript.</noscript>
+  </body>
+</html>

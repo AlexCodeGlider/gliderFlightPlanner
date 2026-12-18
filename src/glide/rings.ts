@@ -6,6 +6,8 @@ import type { WindLevel } from './wind.ts';
 export interface SiteInput extends Site {
   id: string;
   wind: readonly WindLevel[];
+  /** Overrides the general wind error, because sites can use winds from different sources. */
+  windErrorKt?: number;
 }
 
 export interface RingSet {
@@ -27,7 +29,10 @@ export function computeRings(
 ): RingSet {
   const altitudes = [...altitudesFt].sort((a, b) => a - b);
   const bySite = new Map<string, SiteRing[]>();
-  for (const site of sites) bySite.set(site.id, siteRings(site, site.wind, settings, altitudes));
+  for (const site of sites) {
+    const own = { ...settings, windErrorKt: site.windErrorKt ?? settings.windErrorKt };
+    bySite.set(site.id, siteRings(site, site.wind, own, altitudes));
+  }
 
   const merged = altitudes.map((altitudeFt, i) => {
     const polygons: Polygon[] = [];

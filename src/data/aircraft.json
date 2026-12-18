@@ -1,0 +1,261 @@
+[
+  {
+    "id": "c172s",
+    "name": "Cessna 172S Skyhawk SP (NAV III)",
+    "category": "airplane",
+    "glideRatio": 9.1,
+    "bestGlideKt": 68,
+    "source": {
+      "document": "Cessna 172S NAV III GFC 700 POH/AFM, 172SPHBUS-00",
+      "page": "Figure 3-1, page 3-26",
+      "conditions": "Maximum weight 2,550 lb, flaps up, propeller windmilling, zero wind",
+      "url": "https://sanfernando35.cap.gov/media/documents/c172gfc700poh_F8505EA32059C.pdf",
+      "note": "Read from the chart: about 18 NM from 12,000 ft."
+    }
+  },
+  {
+    "id": "g-schleicher-ask-21",
+    "name": "Schleicher ASK-21",
+    "category": "glider",
+    "glideRatio": 34,
+    "bestGlideKt": 49
+  },
+  {
+    "id": "g-grob-g103a-twin-ii",
+    "name": "Grob G103a Twin II",
+    "category": "glider",
+    "glideRatio": 37,
+    "bestGlideKt": 57
+  },
+  {
+    "id": "g-szd-jantar-standard-2-3",
+    "name": "SZD Jantar Standard 2/3",
+    "category": "glider",
+    "glideRatio": 40,
+    "bestGlideKt": 51
+  },
+  {
+    "id": "g-schempp-hirth-discus-2",
+    "name": "Schempp-Hirth Discus-2",
+    "category": "glider",
+    "glideRatio": 42,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-glasfl-gel-h-201-standard-libelle",
+    "name": "Glasflügel H-201 Standard Libelle",
+    "category": "glider",
+    "glideRatio": 39,
+    "bestGlideKt": 45
+  },
+  {
+    "id": "g-ls-8-18",
+    "name": "LS 8-18",
+    "category": "glider",
+    "glideRatio": 43,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-dg-flugzeugbau-dg-800",
+    "name": "DG Flugzeugbau DG-800",
+    "category": "glider",
+    "glideRatio": 46,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-schleicher-asw-28",
+    "name": "Schleicher ASW 28",
+    "category": "glider",
+    "glideRatio": 45,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-alexander-schleicher-asg-29",
+    "name": "Alexander Schleicher ASG 29",
+    "category": "glider",
+    "glideRatio": 51,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-jonker-js-1-revelation",
+    "name": "Jonker JS-1 Revelation",
+    "category": "glider",
+    "glideRatio": 56,
+    "bestGlideKt": 65
+  },
+  {
+    "id": "g-schempp-hirth-ventus-3",
+    "name": "Schempp-Hirth Ventus-3",
+    "category": "glider",
+    "glideRatio": 48,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-schleicher-ash-31",
+    "name": "Schleicher ASH 31",
+    "category": "glider",
+    "glideRatio": 50,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-schleicher-ash-26",
+    "name": "Schleicher ASH 26",
+    "category": "glider",
+    "glideRatio": 52,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-dg-flugzeugbau-dg-1000",
+    "name": "DG Flugzeugbau DG-1000",
+    "category": "glider",
+    "glideRatio": 46,
+    "bestGlideKt": 50
+  },
+  {
+    "id": "g-rolladen-schneider-ls4",
+    "name": "Rolladen-Schneider LS4",
+    "category": "glider",
+    "glideRatio": 40,
+    "bestGlideKt": 45
+  },
+  {
+    "id": "g-dg-flugzeugbau-dg-808",
+    "name": "DG Flugzeugbau DG-808",
+    "category": "glider",
+    "glideRatio": 45,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-schempp-hirth-nimbus-4",
+    "name": "Schempp-Hirth Nimbus-4",
+    "category": "glider",
+    "glideRatio": 50,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-rolladen-schneider-ls6",
+    "name": "Rolladen-Schneider LS6",
+    "category": "glider",
+    "glideRatio": 48,
+    "bestGlideKt": 52
+  },
+  {
+    "id": "g-schleicher-asw-27",
+    "name": "Schleicher ASW 27",
+    "category": "glider",
+    "glideRatio": 48,
+    "bestGlideKt": 55
+  },
+  {
+    "id": "g-schleicher-asw-22",
+    "name": "Schleicher ASW 22",
+    "category": "glider",
+    "glideRatio": 60,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-schleicher-asw-24",
+    "name": "Schleicher ASW 24",
+    "category": "glider",
+    "glideRatio": 42,
+    "bestGlideKt": 48
+  },
+  {
+    "id": "g-schempp-hirth-duo-discus",
+    "name": "Schempp-Hirth Duo Discus",
+    "category": "glider",
+    "glideRatio": 44,
+    "bestGlideKt": 50
+  },
+  {
+    "id": "g-schleicher-ka6",
+    "name": "Schleicher Ka6",
+    "category": "glider",
+    "glideRatio": 29,
+    "bestGlideKt": 42
+  },
+  {
+    "id": "g-rolladen-schneider-ls8",
+    "name": "Rolladen-Schneider LS8",
+    "category": "glider",
+    "glideRatio": 40,
+    "bestGlideKt": 48
+  },
+  {
+    "id": "g-schempp-hirth-mini-nimbus",
+    "name": "Schempp-Hirth Mini Nimbus",
+    "category": "glider",
+    "glideRatio": 41,
+    "bestGlideKt": 48
+  },
+  {
+    "id": "g-jonker-js-3-rapture",
+    "name": "Jonker JS-3 Rapture",
+    "category": "glider",
+    "glideRatio": 58,
+    "bestGlideKt": 65
+  },
+  {
+    "id": "g-lange-antares-20e",
+    "name": "Lange Antares 20E",
+    "category": "glider",
+    "glideRatio": 50,
+    "bestGlideKt": 60
+  },
+  {
+    "id": "g-eta-aircraft-eta",
+    "name": "ETA Aircraft ETA",
+    "category": "glider",
+    "glideRatio": 70,
+    "bestGlideKt": 70
+  },
+  {
+    "id": "g-rolladen-schneider-ls9",
+    "name": "Rolladen-Schneider LS9",
+    "category": "glider",
+    "glideRatio": 50,
+    "bestGlideKt": 50
+  },
+  {
+    "id": "g-dg-flugzeugbau-dg-100",
+    "name": "DG Flugzeugbau DG-100",
+    "category": "glider",
+    "glideRatio": 39,
+    "bestGlideKt": 45
+  },
+  {
+    "id": "g-glasfl-gel-304",
+    "name": "Glasflügel 304",
+    "category": "glider",
+    "glideRatio": 42,
+    "bestGlideKt": 46
+  },
+  {
+    "id": "g-pilatus-b4-pc11",
+    "name": "Pilatus B4-PC11",
+    "category": "glider",
+    "glideRatio": 34,
+    "bestGlideKt": 45
+  },
+  {
+    "id": "g-schleicher-k-7",
+    "name": "Schleicher K 7",
+    "category": "glider",
+    "glideRatio": 27,
+    "bestGlideKt": 45
+  },
+  {
+    "id": "g-blanik-l-13",
+    "name": "Blanik L-13",
+    "category": "glider",
+    "glideRatio": 28,
+    "bestGlideKt": 42
+  },
+  {
+    "id": "g-stemme-s10",
+    "name": "Stemme S10",
+    "category": "glider",
+    "glideRatio": 50,
+    "bestGlideKt": 58
+  }
+]
