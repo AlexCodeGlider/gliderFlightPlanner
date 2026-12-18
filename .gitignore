@@ -110,4 +110,9 @@ Thumbs.db
 
 # Key Generator
 keyGenerator.py
-```
+
+# Node
+node_modules/
+dist/
+.wrangler/
+.dev.vars
