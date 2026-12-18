@@ -32,6 +32,9 @@ export interface AppState {
   ringFromFt: number;
   ringToFt: number;
   ringEveryFt: number;
+  windMode: 'forecast' | 'manual';
+  /** Unix ms. null = no usable time entered. */
+  plannedTime: number | null;
   manualWind: ManualWind[];
   baseLayer: BaseLayer;
   view: { lat: number; lon: number; zoom: number };
@@ -65,6 +68,8 @@ export function defaultState(): AppState {
     ringFromFt: 3000,
     ringToFt: 11_000,
     ringEveryFt: 2000,
+    windMode: 'forecast',
+    plannedTime: null,
     manualWind: [],
     baseLayer: 'sectional',
     view: { lat: 39.5, lon: -98.5, zoom: 5 },
@@ -148,6 +153,8 @@ export function restore(json: string | null): AppState {
   const to = num(raw.ringToFt, ringLimits) ?? state.ringToFt;
   if (from <= to) [state.ringFromFt, state.ringToFt] = [from, to];
   if (RING_STEPS.includes(raw.ringEveryFt as number)) state.ringEveryFt = raw.ringEveryFt as number;
+  if (raw.windMode === 'manual') state.windMode = 'manual';
+  state.plannedTime = num(raw.plannedTime, [0, 8.64e15]);
   state.manualWind = list(raw.manualWind).slice(0, 12).map((w) => ({
     altFt: num(w.altFt, RANGES.windAltFt),
     dirTrue: num(w.dirTrue, RANGES.windDir),

@@ -4,12 +4,14 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import './styles.css';
 import { inCoverage } from './data/coverage.ts';
 import { lookUpElevation } from './data/elevation.ts';
+import { timeProblem, WindStore } from './data/winds.ts';
 import { makePlan, type Plan } from './planner.ts';
 import { clearSaved, load, MAX_SITES, save, type SiteState } from './state.ts';
 import { h } from './ui/dom.ts';
 import { createMap } from './ui/map.ts';
 import { aircraftPanel, ringsPanel, safetyPanel, sitesPanel, type PanelActions } from './ui/panels.ts';
-import { manualWind, windPanel } from './ui/windPanel.ts';
+import { localText, nextFullHour } from './ui/time.ts';
+import { siteWind, windPanel, type WindActions } from './ui/windPanel.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -19,6 +21,7 @@ let forgetting = false;
 let message = '';
 let messageTimer = 0;
 let frame = 0;
+const winds = new WindStore(() => changed());
 
 // ---------- Landing sites ----------
 
@@ -48,6 +51,7 @@ function addSite(lat: number, lon: number): void {
   void findElevation(site);
 }
 
+const dragging = new Set<string>();
 const site = (id: string) => state.sites.find((s) => s.id === id);
 
 // ---------- Map ----------
@@ -58,11 +62,13 @@ const map = createMap($('map'), state.view, state.baseLayer, {
   moving(id) {
     const s = site(id);
     if (!s) return;
+    dragging.add(id);
     s.elevationFt = null;
     s.elevationFrom = 'loading';
     changed();
   },
   moved(id, lat, lon) {
+    dragging.delete(id);
     const s = site(id);
     if (!s) return;
     if (inCoverage(lat, lon)) [s.lat, s.lon] = [lat, lon];
@@ -85,7 +91,7 @@ const map = createMap($('map'), state.view, state.baseLayer, {
 
 // ---------- Panels ----------
 
-const actions: PanelActions = {
+const actions: PanelActions & WindActions = {
   changed,
   remove(id) {
     state.sites = state.sites.filter((s) => s.id !== id);
@@ -104,6 +110,11 @@ const actions: PanelActions = {
   fit() {
     closeSheet();
     map.fit(plan.rings, state.sites);
+  },
+  forecastFor: (s) => (state.plannedTime === null ? { state: 'loading' } : winds.get(s, state.plannedTime)),
+  retryWinds() {
+    loadWinds(true);
+    changed();
   },
 };
 
@@ -173,9 +184,24 @@ function changed(): void {
   if (!frame) frame = requestAnimationFrame(update);
 }
 
+let windTimer = 0;
+
+/** Waits briefly, so typing a time or dragging a marker doesn't send a request for every step. */
+function scheduleWinds(): void {
+  clearTimeout(windTimer);
+  windTimer = window.setTimeout(() => loadWinds(false), 400);
+}
+
+function loadWinds(retry: boolean): void {
+  if (state.windMode !== 'forecast' || state.plannedTime === null || timeProblem(state.plannedTime, Date.now())) return;
+  // Sites being dragged have no settled position yet.
+  winds.load(state.sites.filter((s) => !dragging.has(s.id)), state.plannedTime, retry);
+}
+
 function update(): void {
   frame = 0;
-  plan = makePlan(state, () => manualWind(state));
+  scheduleWinds();
+  plan = makePlan(state, (s) => siteWind(state, actions.forecastFor(s), Date.now()));
   map.drawRings(plan.rings);
   map.drawSites(state.sites, new Set(plan.notes.keys()));
   tabs.forEach((t) => t.panel.sync(plan));
@@ -231,8 +257,18 @@ function welcome(): void {
 }
 
 openTab(state.aircraft ? 'sites' : 'aircraft');
-if (matchMedia('(max-width: 800px)').matches && state.aircraft) closeSheet();
+if (matchMedia('(max-width: 900px)').matches && state.aircraft) closeSheet();
 new ResizeObserver(() => map.resized()).observe($('map'));
+if (state.plannedTime === null || timeProblem(state.plannedTime, Date.now())) {
+  const had = state.plannedTime !== null;
+  state.plannedTime = nextFullHour(Date.now());
+  if (had) say(`Your saved time had passed. It’s now set to ${localText(state.plannedTime)}.`);
+}
+// Notices when the planned time passes or the winds get old while the page stays open.
+setInterval(changed, 60_000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) changed();
+});
 update();
 for (const s of state.sites) if (s.elevationFrom === 'loading') void findElevation(s);
 welcome();

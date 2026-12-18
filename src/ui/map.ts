@@ -63,11 +63,15 @@ export function createMap(el: HTMLElement, start: { lat: number; lon: number; zo
   });
 
   const ringLayer = L.layerGroup().addTo(map);
+  const labelLayer = L.layerGroup().addTo(map);
+  let labels: { text: string; color: string; at: L.LatLng; side: 'above' | 'below' }[] = [];
+  map.on('zoomend', placeLabels);
   const markers = new Map<string, { marker: L.Marker; label: HTMLElement }>();
 
   function drawRings(rings: RingSet | null): void {
     ringLayer.clearLayers();
-    if (!rings) return;
+    labels = [];
+    if (!rings) return placeLabels();
     const count = rings.merged.length;
     // Highest first, so the lower, smaller rings end up on top.
     for (let i = count - 1; i >= 0; i--) {
@@ -84,6 +88,7 @@ export function createMap(el: HTMLElement, start: { lat: number; lon: number; zo
         });
       }
     }
+    placeLabels();
   }
 
   function label(text: string, points: L.LatLng[], color: string, northOnly: boolean): void {
@@ -93,11 +98,22 @@ export function createMap(el: HTMLElement, start: { lat: number; lon: number; zo
       if (p.lat > north.lat) north = p;
       if (p.lat < south.lat) south = p;
     }
-    // Labels sit just outside the ring, so they clear the marker when a ring is tiny.
-    for (const at of northOnly ? [north] : [north, south]) {
-      const tag = h('span', { class: at === north ? 'above' : 'below' }, text);
+    labels.push({ text, color, at: north, side: 'above' });
+    if (!northOnly) labels.push({ text, color, at: south, side: 'below' });
+  }
+
+  /** Outer rings were added first and win; a label that would cover another is left out until you zoom in. */
+  function placeLabels(): void {
+    labelLayer.clearLayers();
+    const taken: L.Point[] = [];
+    for (const { text, color, at, side } of labels) {
+      const p = map.project(at, map.getZoom()).add([0, side === 'above' ? -11 : 11]);
+      if (taken.some((q) => Math.abs(q.x - p.x) < 76 && Math.abs(q.y - p.y) < 21)) continue;
+      taken.push(p);
+      // Just outside the ring, so they clear the marker when a ring is tiny.
+      const tag = h('span', { class: side }, text);
       tag.style.color = color;
-      L.marker(at, { icon: L.divIcon({ className: 'ring-label', html: tag, iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(ringLayer);
+      L.marker(at, { icon: L.divIcon({ className: 'ring-label', html: tag, iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(labelLayer);
     }
   }
 

@@ -1,7 +1,9 @@
-import type { SiteWind } from '../planner.ts';
-import { RANGES, type AppState, type ManualWind } from '../state.ts';
-import { h, numberField, type Field } from './dom.ts';
+import { forecastErrorKt, timeProblem, type ForecastResult } from '../data/winds.ts';
+import { siteLabel, type SiteWind } from '../planner.ts';
+import { RANGES, type AppState, type ManualWind, type SiteState } from '../state.ts';
+import { h, numberField, selectField, type Field } from './dom.ts';
 import type { Panel, PanelActions } from './panels.ts';
+import { fromInput, localText, toInput, zoneName, zuluText } from './time.ts';
 
 export const MANUAL_ERROR_KT = 5;
 
@@ -82,7 +84,136 @@ export function manualWindTable(state: AppState, act: PanelActions): { el: HTMLE
   };
 }
 
-export function windPanel(state: AppState, act: PanelActions): Panel {
+export interface WindActions extends PanelActions {
+  forecastFor(site: SiteState): ForecastResult;
+  retryWinds(): void;
+}
+
+/** Wind for one site from whichever source the pilot chose, or the reason there isn't any. */
+export function siteWind(state: AppState, forecast: ForecastResult, now: number): SiteWind {
+  if (state.windMode === 'manual') return manualWind(state);
+  const problem = state.plannedTime === null ? 'Pick a date and time.' : timeProblem(state.plannedTime, now);
+  if (problem) return { problem };
+  if (forecast.state === 'loading') return { problem: 'Loading forecast winds…', busy: true };
+  if (forecast.state === 'failed') return { problem: forecast.problem };
+  return { levels: forecast.forecast.point.levels, defaultErrorKt: forecastErrorKt(forecast.forecast) };
+}
+
+export function windPanel(state: AppState, act: WindActions): Panel {
   const table = manualWindTable(state, act);
-  return { el: h('section', { attrs: { id: 'panel-winds' } }, h('h2', {}, 'Winds'), table.el), sync: () => table.sync() };
+  let zulu = false;
+  let shownSite = '';
+
+  const mode = selectField<'forecast' | 'manual'>({
+    label: 'Use',
+    options: () => [
+      { value: 'forecast', label: 'Forecast winds (NOAA)' },
+      { value: 'manual', label: 'Winds I enter' },
+    ],
+    get: () => state.windMode,
+    set: (v) => {
+      state.windMode = v;
+      act.changed();
+    },
+  });
+
+  const when = h('input', {
+    attrs: { id: 'when', type: 'datetime-local', 'aria-describedby': 'when-text' },
+    on: {
+      input: () => {
+        state.plannedTime = fromInput(when.value, zulu);
+        act.changed();
+      },
+    },
+  });
+  const zone = h('select', {
+    attrs: { id: 'zone', 'aria-label': 'Time zone for the date and time' },
+    on: {
+      change: () => {
+        zulu = zone.value === 'zulu';
+        if (state.plannedTime !== null) when.value = toInput(state.plannedTime, zulu);
+        act.changed();
+      },
+    },
+  }, h('option', { attrs: { value: 'local' } }, 'Local'), h('option', { attrs: { value: 'zulu' } }, 'Zulu'));
+  const whenText = h('p', { class: 'when-text', attrs: { id: 'when-text' } });
+
+  const problem = h('p', { class: 'problem', attrs: { role: 'status' } });
+  const retry = h('button', { class: 'button quiet', attrs: { type: 'button' }, on: { click: () => act.retryWinds() } }, 'Try again');
+  const sitePick = h('select', {
+    attrs: { id: 'wind-site' },
+    on: {
+      change: () => {
+        shownSite = sitePick.value;
+        showForecast();
+      },
+    },
+  });
+  const sitePickField = h('div', { class: 'field' }, h('label', { attrs: { for: 'wind-site' } }, 'Winds over'), h('div', { class: 'input' }, sitePick));
+  const details = h('div', { class: 'forecast' });
+  const forecast = h('div', { class: 'stack' },
+    h('div', { class: 'field' }, h('label', { attrs: { for: 'when' } }, 'When you’ll be flying'), h('div', { class: 'input when' }, when, zone), whenText),
+    problem, retry, sitePickField, details);
+
+  function showForecast(): void {
+    const sites = state.sites;
+    if (!sites.some((s) => s.id === shownSite)) shownSite = sites[0]?.id ?? '';
+    const key = sites.map((s) => `${s.id}|${siteLabel(s)}`).join('\n');
+    if (sitePick.dataset.key !== key) {
+      sitePick.dataset.key = key;
+      sitePick.replaceChildren(...sites.map((s) => h('option', { attrs: { value: s.id } }, siteLabel(s))));
+    }
+    sitePick.value = shownSite;
+    sitePickField.hidden = sites.length < 2;
+
+    const site = sites.find((s) => s.id === shownSite);
+    const blocked = state.plannedTime === null ? 'Pick a date and time.' : timeProblem(state.plannedTime, Date.now());
+    const results = sites.map((s) => act.forecastFor(s));
+    const failed = results.find((r) => r.state === 'failed');
+    const text = blocked ?? (failed?.state === 'failed' ? failed.problem : results.some((r) => r.state === 'loading') ? 'Loading forecast winds…' : sites.length === 0 ? 'Winds load when you add a landing site.' : '');
+    problem.textContent = text;
+    problem.hidden = text === '';
+    problem.classList.toggle('bad', blocked !== null || failed !== undefined);
+    retry.hidden = blocked !== null || !failed;
+
+    const result = site && !blocked ? act.forecastFor(site) : undefined;
+    if (result?.state !== 'ready') {
+      details.replaceChildren();
+      return;
+    }
+    const f = result.forecast;
+    const top = f.point.levels.findIndex((l) => l.altFt > state.ringToFt);
+    const rows = f.point.levels.slice(0, top === -1 ? undefined : top + 1).reverse();
+    details.replaceChildren(
+      ...(f.fallback ? [h('p', { class: 'problem bad' }, 'NOAA’s detailed model (HRRR) wasn’t available, so this uses the coarser GFS.')] : []),
+      h('table', {},
+        h('caption', {}, `${f.model === 'HRRR' ? 'HRRR, 3 km grid' : 'GFS, about 15 NM grid'}. Run ${zuluText(Date.parse(f.run))}, valid ${zuluText(Date.parse(f.valid))}.`),
+        h('thead', {}, h('tr', {}, ...['ft MSL', 'From °T', 'kt', '°C'].map((t) => h('th', { attrs: { scope: 'col' } }, t)))),
+        h('tbody', {}, ...rows.map((l) => h('tr', {},
+          h('td', {}, (Math.round(l.altFt / 100) * 100).toLocaleString('en-US')),
+          h('td', {}, String(Math.round(l.dirTrue) % 360 || 360).padStart(3, '0')),
+          h('td', {}, String(Math.round(l.speedKt))),
+          h('td', {}, l.tempC === undefined ? '–' : String(Math.round(l.tempC))))))),
+      h('p', { class: 'hint' }, 'Source: NOAA. Directions are true. Winds are blended between these altitudes, so a narrow band of strong wind in between can be missed.'),
+    );
+  }
+
+  return {
+    el: h('section', { attrs: { id: 'panel-winds' } }, h('h2', {}, 'Time and winds'), mode.el, forecast, table.el),
+    sync() {
+      mode.sync();
+      const manual = state.windMode === 'manual';
+      forecast.hidden = manual;
+      table.el.hidden = !manual;
+      if (manual) {
+        table.sync();
+        return;
+      }
+      if (document.activeElement !== when && state.plannedTime !== null) when.value = toInput(state.plannedTime, zulu);
+      const shown = state.plannedTime;
+      zone.options[0]!.textContent = `Local (${zoneName(shown ?? Date.now())})`;
+      whenText.textContent = shown === null ? 'Enter a date and time.' : `${localText(shown)} = ${zuluText(shown)}`;
+      showForecast();
+    },
+  };
 }

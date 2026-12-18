@@ -25,7 +25,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; 
 :focus-visible { outline: 2px solid #c47c15; outline-offset: 2px; }
 
 /* ---------- App frame ---------- */
-.app { position: fixed; inset: 0; display: grid; grid-template: auto 1fr / 24rem 1fr; grid-template-areas: 'top map' 'sheet map'; }
+.app { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / 24rem minmax(0, 1fr); grid-template-areas: 'top map' 'sheet map'; }
 .top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.1rem; background: var(--night-900); color: #fff; }
 .top h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
 .top a { color: var(--gold); font-size: .9rem; display: inline-block; padding: .35rem 0; }
@@ -93,6 +93,18 @@ input.site-name:hover, input.site-name:focus { border-color: #a9adb0; background
 .wind-row .input:has(.unit) input { padding-left: .45rem; padding-right: 2rem; }
 .wind-row .field:first-child .input:has(.unit) input { padding-right: 3rem; }
 .wind-row .icon { margin-top: 1.55rem; width: 2rem; }
+#panel-winds > .stack { margin-top: .9rem; }
+.when { gap: .5rem; }
+.when input { flex: 1 1 0; padding-inline: .5rem; }
+.when select { flex: 0 0 7.6rem; width: auto; }
+.when-text { margin: .4rem 0 0; font: 500 .82rem/1.4 var(--mono); }
+.problem { margin: 0; color: var(--muted); font-size: .9rem; }
+.problem.bad { padding: .6rem .8rem; color: var(--alert); background: var(--alert-bg); }
+.forecast table { width: 100%; border-collapse: collapse; font: 500 .85rem/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.forecast caption { padding-bottom: .4rem; text-align: left; font: 500 .85rem/1.45 var(--sans); }
+.forecast th { padding: .25rem .5rem; text-align: right; font: 500 .78rem/1.4 var(--sans); color: var(--muted); border-bottom: 1px solid #a9adb0; }
+.forecast td { padding: .25rem .5rem; text-align: right; border-bottom: 1px solid var(--line); }
+.forecast .problem { margin-bottom: .7rem; }
 .wind-rows:empty { display: none; }
 
 footer { padding: 1rem 1.1rem 1.6rem; font-size: .85rem; }
@@ -122,8 +134,8 @@ dialog li + li { margin-top: .35rem; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--night-700); }
 
 /* ---------- Phones and small tablets: the panels become a bottom sheet ---------- */
-@media (max-width: 800px) {
-  .app { grid-template: auto 1fr auto / 1fr; grid-template-areas: 'top' 'map' 'sheet'; }
+@media (max-width: 900px) {
+  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: 'top' 'map' 'sheet'; }
   .top { padding: .45rem 1rem; }
   .top h1 { font-size: 1.02rem; }
   #sheet { display: flex; flex-direction: column; overflow: visible; border: 0; background: var(--paper); box-shadow: 0 -6px 20px -10px rgb(6 13 24 / .6); z-index: 1; }

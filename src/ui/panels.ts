@@ -357,7 +357,7 @@ export function safetyPanel(state: AppState, act: PanelActions): Panel {
 }
 
 function windErrorHint(state: AppState): string {
-  return state.windError === 'auto' ? '5 kt for winds you enter. Always applied in the worst direction.' : 'Always applied in the worst direction.';
+  return state.windError === 'auto' ? '5 kt for HRRR or winds you enter, 10 kt for GFS, 15 kt for GFS more than 3 days out. Always applied in the worst direction.' : 'Always applied in the worst direction.';
 }
 
 export function ringsPanel(state: AppState, act: PanelActions): Panel {
