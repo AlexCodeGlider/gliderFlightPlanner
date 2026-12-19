@@ -49,8 +49,8 @@ describe('saved state', () => {
   });
   it('drops out-of-range values instead of using them', () => {
     const s = restore(JSON.stringify({ marginPct: -50, arrivalAglFt: 0, clearanceFt: 0, windError: -10, ringEveryFt: 0, ringFromFt: 9000, ringToFt: 2000, sites: [{ lat: 34, lon: -118, elevationFt: 'x' }, { lat: 999, lon: 0 }], aircraft: { id: 'custom', glideRatio: 900, bestGlideKt: 70 } }));
-    expect(s.marginPct).toBe(33);
-    expect(s.arrivalAglFt).toBe(1500);
+    expect(s.marginPct).toBe(10);
+    expect(s.arrivalAglFt).toBe(1000);
     expect(s.clearanceFt).toBe(1000);
     expect(s.windError).toBe('auto');
     expect(ringAltitudes(s).length).toBeGreaterThan(0);

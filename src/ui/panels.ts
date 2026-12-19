@@ -306,7 +306,9 @@ export function safetyPanel(state: AppState, act: PanelActions): Panel {
         const usual = DEFAULTS[category()].marginPct;
         return (state.marginPct ?? 0) < usual
           ? `Less than the suggested ${usual}%. Little is left for sinking air, an imperfect speed or a tired airframe.`
-          : 'Covers sinking air, an imperfect speed and an airframe that isn’t new.';
+          : usual < 20 && (state.marginPct ?? 0) < 20
+            ? 'A small allowance for an imperfect speed and an airframe that isn’t new. Raise it for sinking air, such as near mountains.'
+            : 'Covers sinking air, an imperfect speed and an airframe that isn’t new.';
       },
     }),
     numberField({
@@ -319,7 +321,7 @@ export function safetyPanel(state: AppState, act: PanelActions): Panel {
         state.arrivalAglFt = v;
         act.changed();
       },
-      hint: () => '1,500 ft is a normal pattern height plus 500 ft to get into position.',
+      hint: () => '1,000 ft is a typical pattern height. Add more for time to get into position.',
     }),
     numberField({
       label: 'Height lost before gliding',

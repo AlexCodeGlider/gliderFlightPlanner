@@ -31,6 +31,6 @@ export const LIMITS: Record<Category, { glideRatio: [number, number]; bestGlideK
 
 /** Planning values, explained in the guide. */
 export const DEFAULTS: Record<Category, { marginPct: number; reactionFt: number }> = {
-  airplane: { marginPct: 33, reactionFt: 500 },
+  airplane: { marginPct: 10, reactionFt: 500 },
   glider: { marginPct: 50, reactionFt: 0 },
 };

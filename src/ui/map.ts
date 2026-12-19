@@ -15,6 +15,15 @@ const MIN_PLACING_ZOOM = 10;
 const LAYER_NAMES: Record<BaseLayer, string> = { sectional: 'VFR sectional', topo: 'Topographic', satellite: 'Satellite' };
 const RAMP = ['#ffd84d', '#ffab2e', '#ff7a3d', '#f4518c', '#c77dff', '#7cc4ff'];
 
+/** Color at a point from 0 (lowest ring) to 1 (highest), blended so no two rings look the same. */
+function rampColor(at: number): string {
+  const place = at * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(place));
+  const channel = (color: string, c: number) => parseInt(color.slice(1 + c * 2, 3 + c * 2), 16);
+  const mixed = [0, 1, 2].map((c) => Math.round(channel(RAMP[i]!, c) + (place - i) * (channel(RAMP[i + 1]!, c) - channel(RAMP[i]!, c))));
+  return `rgb(${mixed.join()})`;
+}
+
 export interface MapCallbacks {
   add(lat: number, lon: number): void;
   moving(id: string): void;
@@ -76,7 +85,7 @@ export function createMap(el: HTMLElement, start: { lat: number; lon: number; zo
     // Highest first, so the lower, smaller rings end up on top.
     for (let i = count - 1; i >= 0; i--) {
       const { altitudeFt, area } = rings.merged[i]!;
-      const color = RAMP[count > 1 ? Math.round((i * (RAMP.length - 1)) / (count - 1)) : 0]!;
+      const color = rampColor(count > 1 ? i / (count - 1) : 0);
       for (const polygon of area) {
         polygon.forEach((ring, k) => {
           const isHole = k > 0;
