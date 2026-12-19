@@ -4,6 +4,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import './styles.css';
 import { inCoverage } from './data/coverage.ts';
 import { lookUpElevation } from './data/elevation.ts';
+import { TerrainStore } from './data/terrain.ts';
 import { timeProblem, WindStore } from './data/winds.ts';
 import { makePlan, type Plan } from './planner.ts';
 import { clearSaved, load, MAX_SITES, save, type SiteState } from './state.ts';
@@ -22,6 +23,8 @@ let message = '';
 let messageTimer = 0;
 let frame = 0;
 const winds = new WindStore(() => changed());
+const terrain = new TerrainStore(() => changed());
+let terrainWanted: { place: SiteState; nm: number }[] = [];
 
 // ---------- Landing sites ----------
 
@@ -112,6 +115,10 @@ const actions: PanelActions & WindActions = {
     map.fit(plan.rings, state.sites);
   },
   forecastFor: (s) => (state.plannedTime === null ? { state: 'loading' } : winds.get(s, state.plannedTime)),
+  retryTerrain() {
+    terrain.load(terrainWanted, true);
+    changed();
+  },
   retryWinds() {
     loadWinds(true);
     changed();
@@ -184,12 +191,15 @@ function changed(): void {
   if (!frame) frame = requestAnimationFrame(update);
 }
 
-let windTimer = 0;
+let loadTimer = 0;
 
 /** Waits briefly, so typing a time or dragging a marker doesn't send a request for every step. */
-function scheduleWinds(): void {
-  clearTimeout(windTimer);
-  windTimer = window.setTimeout(() => loadWinds(false), 400);
+function scheduleLoads(): void {
+  clearTimeout(loadTimer);
+  loadTimer = window.setTimeout(() => {
+    loadWinds(false);
+    terrain.load(terrainWanted);
+  }, 400);
 }
 
 function loadWinds(retry: boolean): void {
@@ -200,8 +210,16 @@ function loadWinds(retry: boolean): void {
 
 function update(): void {
   frame = 0;
-  scheduleWinds();
-  plan = makePlan(state, (s) => siteWind(state, actions.forecastFor(s), Date.now()));
+  scheduleLoads();
+  terrainWanted = [];
+  plan = makePlan(
+    state,
+    (s) => siteWind(state, actions.forecastFor(s), Date.now()),
+    (s, nm) => {
+      terrainWanted.push({ place: s, nm });
+      return terrain.get(s, nm);
+    },
+  );
   map.drawRings(plan.rings);
   map.drawSites(state.sites, new Set(plan.notes.keys()));
   tabs.forEach((t) => t.panel.sync(plan));
@@ -233,7 +251,8 @@ function showStatus(): void {
 // ---------- First visit ----------
 
 const ACCEPTED = 'engine-out-glide-planner-accepted';
-const ACCEPTED_VERSION = '1';
+/** Raise this when the warnings change, so everyone reads them again. */
+const ACCEPTED_VERSION = '2';
 
 function welcome(): void {
   try {

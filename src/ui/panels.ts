@@ -1,5 +1,5 @@
 import { DEFAULTS, LIMITS, PRESETS, type Category } from '../data/aircraft.ts';
-import { siteLabel, type Plan } from '../planner.ts';
+import { siteLabel, TERRAIN_FAILED, type Plan } from '../planner.ts';
 import { RANGES, RING_MAX_FT, RING_MIN_FT, RING_STEPS, WIND_ERRORS, type AppState, type SiteState } from '../state.ts';
 import { ft, h, numberField, selectField, type Field } from './dom.ts';
 
@@ -7,6 +7,7 @@ export interface PanelActions {
   changed(): void;
   remove(id: string): void;
   retryElevation(id: string): void;
+  retryTerrain(): void;
   show(id: string): void;
   fit(): void;
 }
@@ -238,13 +239,14 @@ export function sitesPanel(state: AppState, act: PanelActions): Panel {
         },
       },
     }, 'Use USGS figure');
+    const retryTerrain = h('button', { class: 'link', attrs: { type: 'button' }, on: { click: () => act.retryTerrain() } }, 'Load terrain again');
     const position = h('p', { class: 'position' });
     const notes = h('div', { class: 'notes', attrs: { role: 'status' } });
     const el = h('li', { class: 'site', attrs: { 'data-site': site.id } },
       h('div', { class: 'site-head' }, name,
         h('button', { class: 'icon', attrs: { type: 'button', 'aria-label': 'Show on map', title: 'Show on map' }, on: { click: () => act.show(site.id) } }, '◎'),
         h('button', { class: 'icon', attrs: { type: 'button', 'aria-label': 'Remove site', title: 'Remove' }, on: { click: () => act.remove(site.id) } }, '×')),
-      elevation.el, status, h('div', { class: 'links' }, retry, useUsgs), position, notes);
+      elevation.el, status, h('div', { class: 'links' }, retry, useUsgs), position, notes, h('div', { class: 'links' }, retryTerrain));
     return {
       el,
       sync(plan: Plan) {
@@ -257,6 +259,7 @@ export function sitesPanel(state: AppState, act: PanelActions): Panel {
         useUsgs.hidden = site.elevationFrom !== 'pilot' || site.usgsFt === null || site.usgsFt === site.elevationFt;
         const arrive = site.elevationFt !== null && state.arrivalAglFt !== null ? ` · arrive at ${ft(site.elevationFt + state.arrivalAglFt)} MSL` : '';
         position.textContent = `${Math.abs(site.lat).toFixed(4)}°${site.lat < 0 ? 'S' : 'N'} ${Math.abs(site.lon).toFixed(4)}°${site.lon < 0 ? 'W' : 'E'}${arrive}`;
+        retryTerrain.hidden = !plan.notes.get(site.id)?.includes(TERRAIN_FAILED);
         notes.replaceChildren(...(site.elevationFt === null ? [] : (plan.notes.get(site.id) ?? [])).map((n) => h('p', {}, n)));
       },
     };
@@ -330,6 +333,18 @@ export function safetyPanel(state: AppState, act: PanelActions): Panel {
       },
       hint: () => 'Reacting, slowing to best glide and turning towards the field.',
     }),
+    numberField({
+      label: 'Clear the ground by',
+      unit: 'ft',
+      step: 100,
+      range: () => RANGES.clearanceFt,
+      get: () => state.clearanceFt,
+      set: (v) => {
+        state.clearanceFt = v;
+        act.changed();
+      },
+      hint: () => 'Least height above the ground all the way to the field. It also has to cover trees, towers and wires, which aren’t checked, and up to about 350 ft of a sharp peak that the terrain data can miss.',
+    }),
     selectField<'auto' | number>({
       label: 'Allow for wind being wrong by',
       options: () => [{ value: 'auto' as const, label: 'Automatic' }, ...WIND_ERRORS.map((value) => ({ value, label: `${value} kt` }))],
@@ -396,7 +411,7 @@ export function ringsPanel(state: AppState, act: PanelActions): Panel {
   return {
     el: h('section', { attrs: { id: 'panel-rings' } }, heading('Rings'),
       h('div', { class: 'triple' }, ...fields.map((f) => f.el)),
-      h('p', { class: 'hint' }, 'Inside a ring you can glide to at least one site from that altitude (MSL), by this estimate. Dashed, shaded areas inside a ring are out of reach.')),
+      h('p', { class: 'hint' }, 'Inside a ring you can glide to at least one site from that altitude (MSL), by this estimate. Notches in a ring are where high ground is in the way. Dashed, shaded areas inside a ring are out of reach.')),
     sync: () => fields.forEach((f) => f.sync()),
   };
 }

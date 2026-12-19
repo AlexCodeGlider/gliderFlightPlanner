@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { densityRatio, trueAirspeed } from '../../src/glide/atmosphere.ts';
-import { layerRangeNm, siteRings, type GlideSettings } from '../../src/glide/glide.ts';
+import { BEARINGS, layerRangeNm, siteRings, type GlideSettings } from '../../src/glide/glide.ts';
 import { windAt, type WindLevel } from '../../src/glide/wind.ts';
 
 const LD = 9;
@@ -48,14 +48,14 @@ describe('true airspeed', () => {
   it('is higher on a hot day', () => expect(trueAirspeed(68, 5000, 35)).toBeGreaterThan(trueAirspeed(68, 5000)));
 });
 
-const base: GlideSettings = { glideRatio: LD, bestGlideKt: V, margin: 0, windErrorKt: 0, arrivalAglFt: 0, reactionFt: 0 };
+const base: GlideSettings = { glideRatio: LD, bestGlideKt: V, margin: 0, windErrorKt: 0, arrivalAglFt: 0, reactionFt: 0, clearanceFt: 0 };
 const site = { lat: 34.2, lon: -118.5, elevationFt: 0 };
 const wind = (dirTrue: number, speedKt: number): WindLevel[] => [{ altFt: 0, dirTrue, speedKt }];
 /** Range when the airplane sits on this bearing from the field. */
 const from = (bearing: number, w: WindLevel[], s = base, alt = 5000, elevationFt = 0) => {
   const r = siteRings({ ...site, elevationFt }, w, s, [alt])[0]!;
   if (r.kind !== 'ring') throw new Error(r.kind);
-  return r.rangesNm[bearing / 5]!;
+  return r.rangesNm[(bearing * BEARINGS) / 360]!;
 };
 
 describe('rings around a site', () => {

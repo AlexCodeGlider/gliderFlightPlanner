@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://basemap.nationalmap.gov https://tiles.arcgis.com; connect-src 'self' https://epqs.nationalmap.gov https://tiles.arcgis.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://basemap.nationalmap.gov https://tiles.arcgis.com; connect-src 'self' https://epqs.nationalmap.gov https://elevation.nationalmap.gov https://tiles.arcgis.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()

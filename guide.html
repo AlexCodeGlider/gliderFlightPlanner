@@ -25,7 +25,7 @@
     <main>
       <h1>Guide</h1>
       <p>The planner draws rings around places you could land. Each ring is an altitude. <strong>Inside a ring, at or above its altitude, the estimate says you can glide to at least one of your sites</strong> and arrive with height to spare. Outside every ring, it says you can’t.</p>
-      <p class="note">Use it on the ground to plan a route and altitude. Don’t use it in an emergency. It does not check terrain, obstacles, airspace or whether a place is fit to land on.</p>
+      <p class="note">Use it on the ground to plan a route and altitude. Don’t use it in an emergency. It checks terrain, but not obstacles, airspace or whether a place is fit to land on.</p>
 
       <h2>Make a plan</h2>
       <ol>
@@ -42,6 +42,7 @@
         <li>Altitudes are feet above mean sea level (MSL).</li>
         <li>Rings from sites close together join up. A dashed, shaded area inside a ring is out of reach of every site at that altitude.</li>
         <li>The marker is usually off-center, because wind makes the glide longer from one side than the other.</li>
+        <li>A notch or flat side usually means high ground is in the way. From beyond it, at that altitude, a straight glide to the site would pass too close to the ground.</li>
         <li>A missing ring means the altitude is too low for that site, or the wind is too strong to reach it from every side. The site’s card says which.</li>
       </ul>
 
@@ -52,13 +53,14 @@
           <tr><td>Reduce book glide ratio by</td><td>33%</td><td>50%</td><td>Sinking air, an imperfect speed, and an airframe that isn’t new. A Cessna 172S goes from 8.9:1 to about 6:1, close to 1 NM per 1,000 ft.</td></tr>
           <tr><td>Arrive above the field at</td><td>1,500 ft</td><td>1,500 ft</td><td>A typical 1,000 ft pattern plus 500 ft to get into position. You can choose 1,000 to 3,000 ft.</td></tr>
           <tr><td>Height lost before gliding</td><td>500 ft</td><td>0 ft</td><td>Reacting, slowing to best glide and turning towards the field.</td></tr>
+          <tr><td>Clear the ground by</td><td>1,000 ft</td><td>1,000 ft</td><td>Kept all the way to the field. It also has to cover trees, towers and wires, and what the terrain data misses on a sharp peak. You can choose 500 to 3,000 ft.</td></tr>
           <tr><td>Allow for wind being wrong by</td><td colspan="2">5 kt HRRR or your own winds, 10 kt GFS, 15 kt GFS more than 3 days out</td><td>Taken in the worst direction from every side.</td></tr>
         </tbody>
       </table></div>
       <p>These defaults are planning choices by the author, not official figures. Your instructor, school or handbook may call for more.</p>
 
       <h2>How it’s calculated</h2>
-      <p>For each site, the planner works along 72 directions and steps up in layers of 250 ft or less, starting at your arrival height. In each layer:</p>
+      <p>For each site, the planner works along 360 directions and steps up in layers of 250 ft or less, starting at your arrival height. In each layer:</p>
       <ol>
         <li>Distance through the air is layer height × book glide ratio, after your margin.</li>
         <li>True airspeed comes from best glide speed, altitude and temperature. It’s higher than indicated airspeed as you climb.</li>
@@ -77,17 +79,26 @@
         </tbody>
       </table></div>
 
+      <h3>Terrain</h3>
+      <p>In each direction, the planner compares the glide with the highest ground in a strip that overlaps its neighbors and is at least 0.2 NM wide. Where the glide would come closer to the ground than your clearance, the ring stops there until the altitude is high enough to pass, and everything beyond needs that much more height. Terrain can only make a ring smaller.</p>
+      <p>With the default margins an airplane loses roughly 1,000 ft per NM, which is steeper than most mountainsides. So for airplanes, terrain usually matters only close to steep mountains. It matters more for gliders and smaller margins.</p>
+
       <h2>Where winds come from</h2>
       <ul>
         <li><strong>HRRR</strong> (NOAA), on a 3 km grid, for the lower 48 states up to 18 to 48 hours ahead.</li>
         <li><strong>GFS</strong> (NOAA), on a grid of about 15 NM, for Alaska, Hawaii, Puerto Rico and times further ahead, up to 7 days.</li>
       </ul>
       <p>Directions are <strong>true</strong>, as in other winds aloft forecasts. Runway numbers, ATIS and tower winds are magnetic. If you type in a magnetic wind, convert it first.</p>
-      <p>If forecast winds can’t be loaded, or the time has passed, the rings are removed and the reason is shown. The planner never fills in calm winds for you. You can enter your own winds by altitude instead.</p>
+      <p>If forecast winds or terrain can’t be loaded, or the time has passed, the rings are removed and the reason is shown. The planner never fills in calm winds for you. You can enter your own winds by altitude instead.</p>
+
+      <h2>Where terrain comes from</h2>
+      <p>Ground heights come from the USGS 3D Elevation Program. They load for the area around each site, as far out as your highest ring could reach, up to 40 NM. Rings stop there.</p>
 
       <h2>What it leaves out</h2>
       <ul>
-        <li><strong>Terrain and obstacles.</strong> A ring can pass straight through a mountain. Check the chart along every glide.</li>
+        <li><strong>Obstacles.</strong> Towers, wires, trees and buildings aren’t in the terrain data. Check the chart along every glide.</li>
+        <li><strong>The last bit of sharp peaks.</strong> Ground heights are sampled every 45 to 120 m. Compared with a finer grid over ten steep areas, they missed up to about 350 ft. Your clearance has to cover that.</li>
+        <li><strong>Ways around high ground.</strong> Only the straight line to the site is checked, so some places you could reach by turning are left out.</li>
         <li><strong>Sinking air and turbulence</strong>, beyond your margin. Downwind of ridges, sink can be stronger than any margin here.</li>
         <li><strong>Narrow bands of strong wind.</strong> Forecast levels can be 5,000 ft apart, and winds are blended between them.</li>
         <li><strong>Wind changing along the glide.</strong> The wind over the site is used for the whole way.</li>
@@ -101,7 +112,7 @@
       <p>The VFR sectional layer comes from the FAA’s online map service. Its date is shown on the map and it may be out of date. It isn’t a substitute for current charts. Satellite and topographic layers come from USGS.</p>
     </main>
     <footer>
-      <p>Terrain is not checked. Pre-flight planning only, not for in-flight use.</p>
+      <p>Obstacles are not checked. Pre-flight planning only, not for in-flight use.</p>
       <p><a href="https://flywithalejandro.com/#contact">Contact</a> <a href="https://github.com/AlexCodeGlider/gliderFlightPlanner">Source code</a></p>
     </footer>
   </body>

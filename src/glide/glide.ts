@@ -9,15 +9,18 @@
  *   groundspeed  = sqrt(TAS² - crosswind²) - headwind - allowance for wind error
  *   ground range = air distance x groundspeed / TAS
  *
- * NOT modelled: terrain, obstacles, vertical air motion, airspace, horizontal change of wind.
+ * With a terrain profile, the ring also stops wherever the glide would pass too close to the ground.
+ *
+ * NOT modelled: obstacles, vertical air motion, airspace, horizontal change of wind, routes around terrain.
  */
 import { trueAirspeed } from './atmosphere.ts';
+import { BEARINGS, climbOut, type TerrainProfile } from './terrain.ts';
 import { windAt, type WindLevel } from './wind.ts';
 
 const DEG = Math.PI / 180;
 export const FT_PER_NM = 6076.115;
 export const LAYER_FT = 250;
-export const BEARINGS = 72;
+export { BEARINGS };
 
 export interface GlideSettings {
   /** Book (still-air) glide ratio, e.g. 9 for 9:1. */
@@ -32,6 +35,8 @@ export interface GlideSettings {
   arrivalAglFt: number;
   /** Height spent reacting and turning towards the site before the glide starts, ft. */
   reactionFt: number;
+  /** Least height above the ground along the whole glide, ft. Only used with a terrain profile. */
+  clearanceFt: number;
 }
 
 export interface Site {
@@ -46,7 +51,9 @@ export type SiteRing =
   /** This altitude is at or below the arrival height plus the reaction allowance. */
   | { kind: 'too-low'; altitudeFt: number }
   /** Wind is too strong somewhere in the descent to count on reaching the site from all sides. */
-  | { kind: 'wind-too-strong'; altitudeFt: number };
+  | { kind: 'wind-too-strong'; altitudeFt: number }
+  /** Ground at the site's edge leaves no room to clear it from any side at this altitude. */
+  | { kind: 'ground-too-high'; altitudeFt: number };
 
 export function validateSettings(s: GlideSettings): void {
   const ok =
@@ -57,6 +64,7 @@ export function validateSettings(s: GlideSettings): void {
     s.windErrorKt >= 0 &&
     s.arrivalAglFt >= 0 &&
     s.reactionFt >= 0 &&
+    s.clearanceFt >= 0 &&
     Object.values(s).every(Number.isFinite);
   if (!ok) throw new RangeError('Invalid glide settings');
 }
@@ -93,6 +101,7 @@ export function siteRings(
   wind: readonly WindLevel[],
   settings: GlideSettings,
   altitudesFt: readonly number[],
+  terrain: TerrainProfile | null = null,
 ): SiteRing[] {
   validateSettings(settings);
   if (!Number.isFinite(site.elevationFt)) throw new RangeError('Site elevation is required');
@@ -101,6 +110,7 @@ export function siteRings(
   const base = site.elevationFt + settings.arrivalAglFt;
   const order = altitudesFt.map((_, i) => i).sort((a, b) => altitudesFt[a]! - altitudesFt[b]!);
   const results = new Array<SiteRing>(altitudesFt.length);
+  const open = new Array<number>(BEARINGS).fill(0); // Range with no terrain in the way
   const total = new Array<number>(BEARINGS).fill(0);
   let height = base;
 
@@ -124,13 +134,35 @@ export function siteRings(
         const cos = Math.cos(track);
         const tailwind = air.eastKt * sin + air.northKt * cos;
         const crosswind = air.eastKt * cos - air.northKt * sin;
-        total[b]! += layerRangeNm(step, ratio, tas, -tailwind, crosswind, settings.windErrorKt);
+        const gained = layerRangeNm(step, ratio, tas, -tailwind, crosswind, settings.windErrorKt);
+        open[b]! += gained;
+        const bottom = height + n * step;
+        total[b] = terrain ? climbOut(terrain, b, settings.clearanceFt, total[b]!, bottom, bottom + step, gained / step) : open[b]!;
       }
     }
     height = Math.max(height, glideStart);
-    results[i] = total.every((r) => r > 0)
-      ? { kind: 'ring', altitudeFt, rangesNm: [...total] }
-      : { kind: 'wind-too-strong', altitudeFt };
+    if (!open.every((r) => r > 0) || !total.every((r) => r >= 0)) results[i] = { kind: 'wind-too-strong', altitudeFt };
+    else if (total.every((r) => r === 0)) results[i] = { kind: 'ground-too-high', altitudeFt };
+    else results[i] = { kind: 'ring', altitudeFt, rangesNm: [...total] };
   }
   return results;
+}
+
+/** Farthest any ring at or below this altitude can reach with no terrain in the way: a tailwind all the way down. */
+export function farthestNm(site: Site, wind: readonly WindLevel[], settings: GlideSettings, altitudeFt: number): number {
+  validateSettings(settings);
+  const ratio = settings.glideRatio * (1 - settings.margin);
+  const base = site.elevationFt + settings.arrivalAglFt;
+  const height = altitudeFt - settings.reactionFt - base;
+  if (!(height > 0)) return 0;
+  const steps = Math.ceil(height / LAYER_FT);
+  const step = height / steps;
+  let total = 0;
+  for (let n = 0; n < steps; n++) {
+    const mid = base + (n + 0.5) * step;
+    const air = windAt(wind, mid);
+    const tas = trueAirspeed(settings.bestGlideKt, mid, air.tempC);
+    total += Math.max(0, layerRangeNm(step, ratio, tas, -Math.hypot(air.eastKt, air.northKt), 0, 0));
+  }
+  return total;
 }

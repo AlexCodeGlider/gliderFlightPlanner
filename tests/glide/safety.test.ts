@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { trueAirspeed } from '../../src/glide/atmosphere.ts';
 import { destination, distanceNm } from '../../src/glide/geo.ts';
-import { FT_PER_NM, siteRings, type GlideSettings } from '../../src/glide/glide.ts';
+import { BEARINGS, FT_PER_NM, siteRings, type GlideSettings } from '../../src/glide/glide.ts';
 import { computeRings } from '../../src/glide/rings.ts';
 import { windAt, type WindLevel } from '../../src/glide/wind.ts';
 
@@ -32,6 +32,7 @@ function scenario(seed: number) {
     windErrorKt: between(0, 10),
     arrivalAglFt: between(500, 2500),
     reactionFt: between(0, 800),
+    clearanceFt: 0,
   };
   return { wind, settings, site: { lat: between(25, 65), lon: between(-160, -70), elevationFt: between(0, 6000) }, rnd };
 }
@@ -67,7 +68,7 @@ describe('safety properties over 300 random scenarios', () => {
         }
         const furthest = Math.max(
           ...ring.rangesNm.map((r, i) => {
-            const b = (i * 5 * Math.PI) / 180;
+            const b = (i * 2 * Math.PI) / BEARINGS;
             return Math.hypot(r * Math.sin(b) + east, r * Math.cos(b) + north);
           }),
         );
@@ -118,14 +119,14 @@ describe('safety properties over 300 random scenarios', () => {
 });
 
 const CALM: WindLevel[] = [{ altFt: 0, dirTrue: 0, speedKt: 0 }];
-const PLAIN: GlideSettings = { glideRatio: 9, bestGlideKt: 68, margin: 0, windErrorKt: 0, arrivalAglFt: 0, reactionFt: 0 };
+const PLAIN: GlideSettings = { glideRatio: 9, bestGlideKt: 68, margin: 0, windErrorKt: 0, arrivalAglFt: 0, reactionFt: 0, clearanceFt: 0 };
 
 describe('merging rings from several sites', () => {
   const R = 7.406;
   it('keeps the hole when fields surround an area none of them can be reached from', () => {
     const sites = [0, 60, 120, 180, 240, 300].map((b) => {
       const [lon, lat] = destination(-118, 34.5, b, R * 1.25);
-      return { id: String(b), lon, lat, elevationFt: 0, wind: CALM };
+      return { id: String(b), lon, lat, elevationFt: 0, wind: CALM, terrain: null };
     });
     const { merged } = computeRings(sites, PLAIN, [5000]);
     expect(merged[0]!.area).toHaveLength(1);
@@ -134,7 +135,7 @@ describe('merging rings from several sites', () => {
 
   it('every vertex of the merged outline is within range of some site', () => {
     const rnd = random(7);
-    const sites = Array.from({ length: 12 }, (_, i) => ({ id: String(i), lat: 34 + rnd(), lon: -118 + rnd(), elevationFt: 0, wind: CALM }));
+    const sites = Array.from({ length: 12 }, (_, i) => ({ id: String(i), lat: 34 + rnd(), lon: -118 + rnd(), elevationFt: 0, wind: CALM, terrain: null }));
     const { merged } = computeRings(sites, PLAIN, [3000, 5000, 9000]);
     for (const { altitudeFt, area } of merged) {
       const reach = (altitudeFt * 9) / FT_PER_NM;
@@ -146,7 +147,7 @@ describe('merging rings from several sites', () => {
   });
 
   it('identical and no sites are handled', () => {
-    const s = { lat: 34, lon: -118, elevationFt: 0, wind: CALM };
+    const s = { lat: 34, lon: -118, elevationFt: 0, wind: CALM, terrain: null };
     expect(computeRings([{ id: 'a', ...s }, { id: 'b', ...s }], PLAIN, [5000]).merged[0]!.area).toHaveLength(1);
     expect(computeRings([], PLAIN, [5000]).merged[0]!.area).toEqual([]);
   });

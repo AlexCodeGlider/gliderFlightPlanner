@@ -28,6 +28,8 @@ export interface AppState {
   marginPct: number | null;
   arrivalAglFt: number | null;
   reactionFt: number | null;
+  /** Least height to keep above the ground along the glide. */
+  clearanceFt: number | null;
   windError: 'auto' | number;
   ringFromFt: number;
   ringToFt: number;
@@ -44,6 +46,8 @@ export const RANGES = {
   marginPct: [0, 75],
   arrivalAglFt: [1000, 3000],
   reactionFt: [0, 2000],
+  // Never under 500 ft: terrain data can miss up to about 350 ft of a sharp peak.
+  clearanceFt: [500, 3000],
   elevationFt: [-300, 14_500],
   windAltFt: [0, 30_000],
   windDir: [0, 360],
@@ -64,6 +68,7 @@ export function defaultState(): AppState {
     marginPct: DEFAULTS.airplane.marginPct,
     arrivalAglFt: 1500,
     reactionFt: DEFAULTS.airplane.reactionFt,
+    clearanceFt: 1000,
     windError: 'auto',
     ringFromFt: 3000,
     ringToFt: 11_000,
@@ -147,6 +152,7 @@ export function restore(json: string | null): AppState {
   state.marginPct = num(raw.marginPct, RANGES.marginPct) ?? DEFAULTS[category].marginPct;
   state.reactionFt = num(raw.reactionFt, RANGES.reactionFt) ?? DEFAULTS[category].reactionFt;
   state.arrivalAglFt = num(raw.arrivalAglFt, RANGES.arrivalAglFt) ?? state.arrivalAglFt;
+  state.clearanceFt = num(raw.clearanceFt, RANGES.clearanceFt) ?? state.clearanceFt;
   if (WIND_ERRORS.includes(raw.windError as number)) state.windError = raw.windError as number;
   const ringLimits = [RING_MIN_FT, RING_MAX_FT] as const;
   const from = num(raw.ringFromFt, ringLimits) ?? state.ringFromFt;
